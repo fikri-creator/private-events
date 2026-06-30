@@ -4,7 +4,10 @@ A Rails app for creating and managing **private** events. Users sign up, create
 events, invite other users, and RSVP to events they've been invited to. Built as
 part of [The Odin Project – Ruby on Rails: Private Events][lesson].
 
+**Source:** [github.com/fikri-creator/private-events][repo]
+
 [lesson]: https://www.theodinproject.com/lessons/ruby-on-rails-private-events
+[repo]: https://github.com/fikri-creator/private-events
 
 ## Features
 
@@ -54,20 +57,20 @@ Then visit [http://localhost:3000](http://localhost:3000).
 
 After `db:seed`, three accounts exist (all password `password123`):
 
-| Email                 | Role                                    |
-|-----------------------|-----------------------------------------|
-| `alice@example.com`   | Creator of `Ruby Meetup` & private party |
-| `bob@example.com`     | Creator of `Book Club`                 |
-| `cara@example.com`    | Invitee to the private party, attendee of `Ruby Meetup` |
+| Email               | Role                                                    |
+| ------------------- | ------------------------------------------------------- |
+| `alice@example.com` | Creator of `Ruby Meetup` & private party                |
+| `bob@example.com`   | Creator of `Book Club`                                  |
+| `cara@example.com`  | Invitee to the private party, attendee of `Ruby Meetup` |
 
 ## Models
 
-| Model           | Purpose                                                           |
-|-----------------|-------------------------------------------------------------------|
-| `User`          | Devise-managed user                                               |
-| `Event`         | An event. `belongs_to :creator, class_name: 'User'`               |
-| `EventAttendance` | Join table — `attended_event_id`, `attendee_id`                 |
-| `EventInvitation` | Join table — `event_id`, `invitee_id`, `inviter_id`            |
+| Model             | Purpose                                             |
+| ----------------- | --------------------------------------------------- |
+| `User`            | Devise-managed user                                 |
+| `Event`           | An event. `belongs_to :creator, class_name: 'User'` |
+| `EventAttendance` | Join table — `attended_event_id`, `attendee_id`     |
+| `EventInvitation` | Join table — `event_id`, `invitee_id`, `inviter_id` |
 
 ```ruby
 # From app/models/event.rb
