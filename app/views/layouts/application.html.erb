@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Private Events</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  </head>
+
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+      <div class="container">
+        <%= link_to 'Private Events', root_path, class: 'navbar-brand' %>
+        <div class="navbar-nav me-auto">
+          <%= link_to 'All Events', root_path, class: 'nav-link' %>
+          <% if user_signed_in? %>
+            <%= link_to 'New Event', new_event_path, class: 'nav-link' %>
+            <%= link_to 'My Profile', user_path(current_user), class: 'nav-link' %>
+          <% end %>
+        </div>
+        <div class="navbar-nav">
+          <% if user_signed_in? %>
+            <span class="navbar-text me-3"><%= current_user.email %></span>
+            <%= button_to 'Log out', destroy_user_session_path, method: :delete, class: 'btn btn-outline-light btn-sm', form: { class: 'd-inline' } %>
+          <% else %>
+            <%= link_to 'Log in', new_user_session_path, class: 'btn btn-outline-light btn-sm me-2' %>
+            <%= link_to 'Sign up', new_user_registration_path, class: 'btn btn-light btn-sm' %>
+          <% end %>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container">
+      <% if notice %>
+        <div class="alert alert-success" role="alert"><%= notice %></div>
+      <% end %>
+      <% if alert %>
+        <div class="alert alert-danger" role="alert"><%= alert %></div>
+      <% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

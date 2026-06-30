@@ -1,0 +1,94 @@
+<% content_for :title, @event.name %>
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h1 class="mb-1"><%= @event.name %></h1>
+    <p class="text-muted mb-0">
+      Hosted by <%= link_to @event.creator.email, user_path(@event.creator) %>
+      <% if @event.is_private? %>
+        <span class="badge bg-warning text-dark ms-2">Private</span>
+      <% end %>
+    </p>
+  </div>
+
+  <div class="btn-group">
+    <% if user_signed_in? %>
+      <% if @event.creator == current_user %>
+        <%= link_to 'Edit', edit_event_path(@event), class: 'btn btn-outline-secondary' %>
+        <%= button_to 'Delete', event_path(@event), method: :delete, data: { turbo_confirm: 'Delete this event?' }, class: 'btn btn-outline-danger' %>
+        <%= button_to (@event.is_private? ? 'Make Public' : 'Make Private'),
+                      toggle_visibility_event_path(@event),
+                      method: :post,
+                      class: 'btn btn-outline-warning' %>
+      <% end %>
+
+      <% if @event.attendees.include?(current_user) %>
+        <%= button_to 'Cancel Attendance',
+                      event_attendance_path(@event, current_user.id),
+                      method: :delete,
+                      class: 'btn btn-outline-danger' %>
+      <% elsif @event.creator != current_user %>
+        <%= button_to 'Attend', event_attendances_path(@event), method: :post, class: 'btn btn-success' %>
+      <% end %>
+    <% end %>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <p><strong>When:</strong> <%= @event.date&.strftime('%A, %B %-d, %Y at %-I:%M %p') %></p>
+    <p><strong>Where:</strong> <%= @event.location.presence || '(no location)' %></p>
+    <% if @event.description.present? %>
+      <hr>
+      <p class="mb-0"><%= simple_format(@event.description) %></p>
+    <% end %>
+  </div>
+</div>
+
+<section class="mb-4">
+  <h2 class="h4 mb-3">Attendees (<%= @event.attendees.count %>)</h2>
+  <% if @event.attendees.any? %>
+    <ul class="list-group">
+      <% @event.attendees.each do |attendee| %>
+        <li class="list-group-item">
+          <%= link_to attendee.email, user_path(attendee) %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="text-muted">No one is attending yet.</p>
+  <% end %>
+</section>
+
+<% if user_signed_in? && @event.creator == current_user %>
+  <section class="mb-4">
+    <h2 class="h4 mb-3">Invitations</h2>
+
+    <%= form_with url: event_invitations_path(@event), local: true, class: 'mb-3' do |f| %>
+      <div class="input-group">
+        <%= f.collection_select :invitee_id,
+                                User.where.not(id: @event.creator.id).where.not(id: @event.invitees.pluck(:id)),
+                                :id, :email,
+                                { prompt: 'Pick a user to invite' },
+                                class: 'form-select' %>
+        <%= f.submit 'Invite', class: 'btn btn-primary' %>
+      </div>
+    <% end %>
+
+    <% if @event.invitees.any? %>
+      <ul class="list-group">
+        <% @event.invitees.each do |invitee| %>
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <%= invitee.email %>
+            <%= button_to 'Remove',
+                          event_invitation_path(@event, invitee.id),
+                          method: :delete,
+                          class: 'btn btn-sm btn-outline-danger' %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-muted">No invitations sent yet.</p>
+    <% end %>
+  </section>
+<% end %>
